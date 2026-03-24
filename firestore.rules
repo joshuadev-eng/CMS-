@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: churchProfile
+    // Fields: name, address, phone, email, website, logoUrl
+    //
+    // Collection: members
+    // Fields: firstName, lastName, email, phone, address, dateOfBirth, gender, maritalStatus, membershipDate, status, department, photoUrl
+    //
+    // Collection: attendance
+    // Fields: eventId, date, memberId, status, notes
+    //
+    // Collection: events
+    // Fields: title, description, startDate, endDate, location, category, organizer
+    //
+    // Collection: contributions
+    // Fields: memberId, amount, date, type, paymentMethod, notes
+    //
+    // Collection: pledges
+    // Fields: memberId, amount, date, purpose, status, paidAmount
+    //
+    // Collection: departments
+    // Fields: name, description, head
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "pstwilliamsa2020@gmail.com" ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidString(field, maxLen) {
+      return request.resource.data[field] is string && request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidNumber(field) {
+      return request.resource.data[field] is number;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin() || (isAuthenticated() && request.auth.uid == userId && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']));
+      // Allow users to create their own profile on first login
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /members/{memberId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /attendance/{recordId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /events/{eventId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /finances/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /pledges/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /departments/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /activities/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /quickLinks/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}

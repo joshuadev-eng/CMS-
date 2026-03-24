@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "churchProfile": {
+      "title": "Church Profile",
+      "description": "Information about the church",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "website": { "type": "string" },
+        "logoUrl": { "type": "string" }
+      },
+      "required": ["name"]
+    },
+    "member": {
+      "title": "Member",
+      "description": "A member of the church",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "maritalStatus": { "type": "string" },
+        "membershipDate": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Inactive", "On Leave"] },
+        "department": { "type": "string" },
+        "photoUrl": { "type": "string" }
+      },
+      "required": ["firstName", "lastName", "status"]
+    },
+    "attendance": {
+      "title": "Attendance Record",
+      "description": "Attendance for a specific event or service",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string" },
+        "date": { "type": "string" },
+        "memberId": { "type": "string" },
+        "status": { "type": "string", "enum": ["Present", "Absent", "Excused"] },
+        "notes": { "type": "string" }
+      },
+      "required": ["date", "memberId", "status"]
+    },
+    "event": {
+      "title": "Event",
+      "description": "A church event or service",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "location": { "type": "string" },
+        "category": { "type": "string" },
+        "organizer": { "type": "string" }
+      },
+      "required": ["title", "startDate"]
+    },
+    "contribution": {
+      "title": "Contribution",
+      "description": "A financial gift or tithe",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "type": { "type": "string", "enum": ["Tithe", "Offering", "Building Fund", "Other"] },
+        "paymentMethod": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["amount", "date", "type"]
+    },
+    "pledge": {
+      "title": "Pledge",
+      "description": "A commitment to give a certain amount",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "purpose": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Fulfilled", "Cancelled"] },
+        "paidAmount": { "type": "number" }
+      },
+      "required": ["amount", "date", "status"]
+    },
+    "department": {
+      "title": "Department",
+      "description": "A church department or ministry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "head": { "type": "string" }
+      },
+      "required": ["name"]
+    }
+  },
+  "firestore": {
+    "churchProfile": {
+      "schema": "churchProfile",
+      "description": "Global church settings"
+    },
+    "members": {
+      "schema": "member",
+      "description": "Collection of church members"
+    },
+    "attendance": {
+      "schema": "attendance",
+      "description": "Attendance records"
+    },
+    "events": {
+      "schema": "event",
+      "description": "Church events"
+    },
+    "contributions": {
+      "schema": "contribution",
+      "description": "Financial records"
+    },
+    "pledges": {
+      "schema": "pledge",
+      "description": "Member pledges"
+    },
+    "departments": {
+      "schema": "department",
+      "description": "Church departments"
+    }
+  }
+}
